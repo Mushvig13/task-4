@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Async Task</title>
+</head>
+<body>
+  <h2>GET and POST Request Example</h2>
+
+
+  <button id="getBtn">Show Products</button>
+  <div id="result"></div>
+
+  <hr>
+
+  
+  <h3>Add New Product</h3>
+  <input type="text" id="title" placeholder="Product name"><br><br>
+  <input type="text" id="price" placeholder="Price"><br><br>
+  <button id="postBtn">Send</button>
+
+  <div id="postResult"></div>
+
+  <script>
+    const apiUrl = "https://fakestoreapi.com/products/";
+
+    
+    document.getElementById("getBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+
+        let output = "<ul>";
+        data.forEach(item => {
+          output += `<li><b>${item.title}</b> - ${item.price} $</li>`;
+        });
+        output += "</ul>";
+
+        document.getElementById("result").innerHTML = output;
+      } catch (err) {
+        document.getElementById("result").innerText = "Error: " + err;
+      }
+    });
+
+    
+    document.getElementById("postBtn").addEventListener("click", async () => {
+      const title = document.getElementById("title").value;
+      const price = document.getElementById("price").value;
+
+      if (!title || !price) {
+        alert("Please fill in all fields ❗");
+        return;
+      }
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            title: title,
+            price: price
+          }),
+          headers: {
+            "Content-Type": "application/json"
+          }
+        });
+
+        const data = await res.json();
+        document.getElementById("postResult").innerHTML =
+           New product added: <b>${data.title}</b> - ${data.price} $`;
+
+      } catch (err) {
+        document.getElementById("postResult").innerText = "Error: " + err;
+      }
+    });
+  </script>
+</body>
+</html>
