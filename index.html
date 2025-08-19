@@ -2,48 +2,84 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Async Task</title>
+  <title>Async Task with Local JSON</title>
 </head>
 <body>
-  <h2>GET and POST Request Example</h2>
+  <h2>Product List (from local JSON)</h2>
 
-
-  <button id="getBtn">Show Products</button>
+  <button id="showProducts">Show Products</button>
   <div id="result"></div>
 
   <hr>
 
-  
   <h3>Add New Product</h3>
   <input type="text" id="title" placeholder="Product name"><br><br>
   <input type="text" id="price" placeholder="Price"><br><br>
-  <button id="postBtn">Send</button>
+  <button id="addProduct">Add</button>
 
   <div id="postResult"></div>
 
   <script>
-    const apiUrl = "https://fakestoreapi.com/products/";
-
-    
-    document.getElementById("getBtn").addEventListener("click", async () => {
-      try {
-        const res = await fetch(apiUrl);
-        const data = await res.json();
-
-        let output = "<ul>";
-        data.forEach(item => {
-          output += `<li><b>${item.title}</b> - ${item.price} $</li>`;
-        });
-        output += "</ul>";
-
-        document.getElementById("result").innerHTML = output;
-      } catch (err) {
-        document.getElementById("result").innerText = "Error: " + err;
+    // Local JSON data (the array you pasted)
+    const products = [
+      {
+        "id": 1,
+        "title": "Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",
+        "price": 109.95,
+        "description": "Your perfect pack for everyday use and walks in the forest...",
+        "category": "men's clothing",
+        "image": "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png",
+        "rating": { "rate": 3.9, "count": 120 }
+      },
+      {
+        "id": 2,
+        "title": "Mens Casual Premium Slim Fit T-Shirts",
+        "price": 22.3,
+        "description": "Slim-fitting style, contrast raglan long sleeve...",
+        "category": "men's clothing",
+        "image": "https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_t.png",
+        "rating": { "rate": 4.1, "count": 259 }
+      },
+      {
+        "id": 3,
+        "title": "Mens Cotton Jacket",
+        "price": 55.99,
+        "description": "Great outerwear jackets for Spring/Autumn/Winter...",
+        "category": "men's clothing",
+        "image": "https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_t.png",
+        "rating": { "rate": 4.7, "count": 500 }
+      },
+      {
+        "id": 4,
+        "title": "Mens Casual Slim Fit",
+        "price": 15.99,
+        "description": "The color could be slightly different...",
+        "category": "men's clothing",
+        "image": "https://fakestoreapi.com/img/71YXzeOuslL._AC_UY879_t.png",
+        "rating": { "rate": 2.1, "count": 430 }
       }
+      // 👉 You can continue adding the rest of your JSON objects here...
+    ];
+
+    // Show products (GET simulation)
+    document.getElementById("showProducts").addEventListener("click", () => {
+      let output = "<ul>";
+      products.forEach(item => {
+        output += `
+          <li>
+            <b>${item.title}</b> - ${item.price} $ 
+            <br><img src="${item.image}" width="80">
+            <br>Category: ${item.category}
+            <br>Rating: ${item.rating.rate} ⭐ (${item.rating.count} reviews)
+            <br><br>
+          </li>`;
+      });
+      output += "</ul>";
+      document.getElementById("result").innerHTML = output;
     });
 
-    
-    document.getElementById("postBtn").addEventListener("click", async () => {
+    // Add product (POST simulation)
+    document.getElementById("addProduct").addEventListener("click", () => {
       const title = document.getElementById("title").value;
       const price = document.getElementById("price").value;
 
@@ -52,25 +88,19 @@
         return;
       }
 
-      try {
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          body: JSON.stringify({
-            title: title,
-            price: price
-          }),
-          headers: {
-            "Content-Type": "application/json"
-          }
-        });
+      const newProduct = {
+        id: products.length + 1,
+        title: title,
+        price: parseFloat(price),
+        category: "custom",
+        image: "https://via.placeholder.com/150",
+        rating: { rate: 0, count: 0 }
+      };
 
-        const data = await res.json();
-        document.getElementById("postResult").innerHTML =
-           New product added: <b>${data.title}</b> - ${data.price} $`;
+      products.push(newProduct);
 
-      } catch (err) {
-        document.getElementById("postResult").innerText = "Error: " + err;
-      }
+      document.getElementById("postResult").innerHTML =
+        `✅ Product added locally: <b>${newProduct.title}</b> - ${newProduct.price} $`;
     });
   </script>
 </body>
